@@ -1,0 +1,5 @@
+plugins {
+    id 'java'
+    alias(nyfs.plugins.mdg.loader)
+    id 'multiloader-datagen'
+}
