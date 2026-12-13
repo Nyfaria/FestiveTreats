@@ -1,24 +1,23 @@
 package com.nyfaria.nyfsmultiloader.datagen;
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Holder;
 import net.minecraft.data.loot.EntityLootSubProvider;
+import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 import java.util.stream.Stream;
 
 public class ModEntityLootTables extends EntityLootSubProvider {
-    protected ModEntityLootTables(HolderLookup.Provider provider) {
-        super(FeatureFlags.REGISTRY.allFlags(), provider);
+    protected ModEntityLootTables(LootTableSubProvider.Context output) {
+        super(FeatureFlags.REGISTRY.allFlags(), output);
     }
 
     @Override
@@ -27,39 +26,35 @@ public class ModEntityLootTables extends EntityLootSubProvider {
 
     private void multiDrops(EntityType<?> type, int rolls, LootEntry... entries) {
         LootPool.Builder pool = LootPool.lootPool();
-        pool.setRolls(ConstantValue.exactly(rolls));
+        pool.setRolls(ContextIntProviders.exactly(rolls));
         for (LootEntry entry : entries) {
-            pool.add(LootItem.lootTableItem(entry.item()).apply(SetItemCountFunction.setCount(entry.numberProvider())));
+            pool.add(LootItem.lootTableItem(entry.item()).apply(SetItemCountFunction.setCount(entry.count())));
         }
         this.add(type, LootTable.lootTable().withPool(pool));
     }
 
-    private void dropRange(EntityType<?> entityType, Item item, float min, float max) {
-        LootTable.Builder builder = LootTable.lootTable();
-        builder.withPool(LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1))
-                .add(LootItem.lootTableItem(Items.BONE)
-                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))));
-        add(entityType, builder);
+    private void dropRange(EntityType<?> entityType, Item item, int min, int max) {
+        add(entityType, LootTable.lootTable().withPool(LootPool.lootPool()
+                .setRolls(ContextIntProviders.exactly(1))
+                .add(LootItem.lootTableItem(item)
+                        .apply(SetItemCountFunction.setCount(ContextIntProviders.between(min, max))))));
     }
 
     private void dropSingle(EntityType<?> entityType, Item item) {
         dropSetAmount(entityType, item, 1);
     }
 
-    private void dropSetAmount(EntityType<?> entityType, Item item, float amount) {
-        LootTable.Builder builder = LootTable.lootTable();
-        builder.withPool(LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1))
+    private void dropSetAmount(EntityType<?> entityType, Item item, int amount) {
+        add(entityType, LootTable.lootTable().withPool(LootPool.lootPool()
+                .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(item)
-                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(amount)))));
-        add(entityType, builder);
+                        .apply(SetItemCountFunction.setCount(ContextIntProviders.exactly(amount))))));
     }
 
     @Override
-    protected Stream<EntityType<?>> getKnownEntityTypes() {
+    protected Stream<Holder.Reference<EntityType<?>>> getKnownEntityTypes() {
         return Stream.of();
     }
 
-    record LootEntry(Item item, NumberProvider numberProvider) {}
+    record LootEntry(Item item, Holder<ContextIntProvider> count) {}
 }

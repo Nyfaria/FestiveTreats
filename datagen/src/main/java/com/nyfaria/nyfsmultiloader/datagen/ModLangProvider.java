@@ -10,7 +10,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import org.apache.commons.lang3.StringUtils;
@@ -38,7 +37,7 @@ public class ModLangProvider extends LanguageProvider {
     }
 
     protected void itemLang(RegistryObject<Item,?> entry) {
-        if (!(entry.get() instanceof BlockItem) || entry.get() instanceof ItemNameBlockItem) {
+        if (!(entry.get() instanceof BlockItem)) {
             addItem(entry, checkReplace(entry));
         }
     }

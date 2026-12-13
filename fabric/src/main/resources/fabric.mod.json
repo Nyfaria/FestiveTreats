@@ -16,12 +16,13 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "com.nyfaria.nyfsmultiloader.ExampleMod"
+            "com.nyfaria.festivetreats.ExampleMod"
         ]
     },
     "mixins": [
         "${mod_id}.mixins.json"
     ],
+    "accessWidener": "${mod_id}.accesswidener",
     "depends": {
         "fabricloader": ">=${fabric_loader_version}",
         "fabric-api": "*",

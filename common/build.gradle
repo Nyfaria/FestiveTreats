@@ -9,3 +9,8 @@ dependencies {
     annotationProcessor nyfs.mixin.extras.common.get()
     compileOnly nyfs.config.api.common.get()
 }
+
+// shortcut: net.ashwork.mc:transformers has no 26.4 build yet, remove once it is published
+configurations.accessTransformers.resolutionStrategy.eachDependency {
+    if (it.requested.group == 'net.ashwork.mc') it.useVersion('26.3.0.9')
+}
